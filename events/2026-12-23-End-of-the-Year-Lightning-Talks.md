@@ -23,15 +23,19 @@ imageHeight: 1080
 
 Hi everyone!
 
-As tradition dictates, we are wrapping up the year with **lightning talks**. ⚡ The floor is open to everyone: a C++ trick you picked up this year, a war story from production, a quirky corner of the language, or the bug that ate your December. Keep it short and sweet; slides are optional.
+We had a great year of talks, and we want to end it on a high note. After last year's quiz, we are going back to an old tradition: closing the year with **lightning talks**. ⚡
 
-## 📍 Where? TBD
+The floor is open to everyone. Share a C++ trick you picked up this year, a war story from production, a quirky corner of the language, or the bug that ate your December. Whether it's your first talk or your fiftieth, you are welcome on stage.
 
-For now, the venue is a `std::optional<Venue>` without a value. We will announce it as soon as it is confirmed. The only thing that's already `constexpr` is that we are going to have a good time. 🎄
+## 🎤 Give a Talk
 
-## ⚡ Want to Give a Talk?
+To take the stage, apply by email to **[info@cppserbia.org](mailto:info@cppserbia.org)**. Send us a title and a sentence or two about what you'd like to share.
 
-Anyone can take the stage, whether it's your first talk or your fiftieth. Send a message to one of the organizers on any of the channels below and tell us what you'd like to talk about.
+Each talk gets **up to 15 minutes**, and that is a hard limit: when the time is up, we will cut you off. Slides are optional.
+
+## 📍 Where?
+
+The venue is still TBD, and we will announce it as soon as it is confirmed. The only thing that's certain is that we are going to have a good time. 🎄
 
 ## Stay Connected
 
@@ -42,9 +46,10 @@ Anyone can take the stage, whether it's your first talk or your fiftieth. Send a
 
 ## 📅 Event Details
 
-|                    |                                        |
-| ------------------ | -------------------------------------- |
-| 🕕 **Date & Time** | **23rd of December (Wednesday), 6 pm** |
-| 📍 **Location**    | **TBD**                                |
+|                    |                                                                            |
+| ------------------ | -------------------------------------------------------------------------- |
+| 🕕 **Date & Time** | **23rd of December (Wednesday), 6 pm**                                     |
+| 📍 **Location**    | **TBD**                                                                    |
+| 🎤 **Talks**       | **Up to 15 min, apply at [info@cppserbia.org](mailto:info@cppserbia.org)** |
 
 See you there!
