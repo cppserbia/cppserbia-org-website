@@ -13,6 +13,10 @@ banner_title:
   - Lightning Talks
 speaker_avatar: >-
   https://images.cppserbia.org/speaker-avatars/2026-12-23-End-of-the-Year-Lightning-Talks.png
+imageUrl: >-
+  https://images.cppserbia.org/events/2026-12-23-End-of-the-Year-Lightning-Talks.jpg
+imageWidth: 1920
+imageHeight: 1080
 ---
 
 # End of the Year Lightning Talks
