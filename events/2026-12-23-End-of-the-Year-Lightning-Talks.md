@@ -18,6 +18,8 @@ imageUrl: >-
   https://images.cppserbia.org/events/2026-12-23-End-of-the-Year-Lightning-Talks.jpg
 imageWidth: 1920
 imageHeight: 1080
+event_url: "https://www.meetup.com/cpp-serbia/events/317700482/"
+event_id: "317700482"
 ---
 
 # End of the Year Lightning Talks
