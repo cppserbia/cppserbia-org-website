@@ -24,6 +24,9 @@ export const VENUE_IDS: Record<string, number> = {
   // is reused rather than registering a duplicate.
   "Startit AI Hub, Novi Sad, rs": 24871899,
   "United Cloud, Belgrade, rs": 25807437,
+  // Yandex Belgrade office (Bulevar vojvode Bojovića 12). Meetup stores the city as
+  // "Belgrade"; the key matches the event frontmatter string ("Beograd").
+  "Yandex, Beograd, rs": 28520300,
   "Kosutnjak, Beograd, rs": 28294416,
   // Old venue with `yu` country code
   "Kosutnjak, Beograd, yu": 10666282,
