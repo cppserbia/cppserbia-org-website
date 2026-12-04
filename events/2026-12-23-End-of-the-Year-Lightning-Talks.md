@@ -42,7 +42,7 @@ Each talk gets **up to 15 minutes**, and that is a hard limit: when the time is 
 
 ## 📝 Registration and Entry
 
-⚠️ **Registration on [Meetup](https://www.meetup.com/cpp-serbia/) is mandatory.** Please register under your full name and **bring an ID** (ID card or passport) for identification at the entrance.
+⚠️ **Registration on [Meetup](https://www.meetup.com/cpp-serbia/events/317700482/) is mandatory.** Please register under your full name and **bring an ID** (ID card or passport) for identification at the entrance.
 
 A big thank you to **Yandex** for hosting us!
 
@@ -55,13 +55,13 @@ A big thank you to **Yandex** for hosting us!
 
 ## 📅 Event Details
 
-|                     |                                                                            |
-| ------------------- | -------------------------------------------------------------------------- |
-| 🕕 **Date & Time**  | **23rd of December (Wednesday), 6 pm**                                     |
-| 📍 **Location**     | **Yandex**                                                                 |
-| 🏢 **Address**      | **[Bulevar vojvode Bojovića 12](https://yandex.ru/maps/-/CHT5MIi6)**       |
-| 📝 **Registration** | **Mandatory, on [Meetup](https://www.meetup.com/cpp-serbia/)**             |
-| 🪪 **ID**           | **Required at the entrance (ID card or passport)**                         |
-| 🎤 **Talks**        | **Up to 15 min, apply at [info@cppserbia.org](mailto:info@cppserbia.org)** |
+|                     |                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------- |
+| 🕕 **Date & Time**  | **23rd of December (Wednesday), 6 pm**                                          |
+| 📍 **Location**     | **Yandex**                                                                      |
+| 🏢 **Address**      | **[Bulevar vojvode Bojovića 12](https://yandex.ru/maps/-/CHT5MIi6)**            |
+| 📝 **Registration** | **Mandatory, on [Meetup](https://www.meetup.com/cpp-serbia/events/317700482/)** |
+| 🪪 **ID**           | **Required at the entrance (ID card or passport)**                              |
+| 🎤 **Talks**        | **Up to 15 min, apply at [info@cppserbia.org](mailto:info@cppserbia.org)**      |
 
 Let's close 2026 together. See you at Yandex!
