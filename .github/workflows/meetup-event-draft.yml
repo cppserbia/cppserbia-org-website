@@ -79,7 +79,7 @@ jobs:
       - name: Create Meetup draft event
         id: create
         if: steps.meta.outputs.already-created != 'true'
-        uses: cppserbia/coopkit-meetup-action@v1
+        uses: cppserbia/coopkit-meetup-action@feat/speaker-inputs
         with:
           title: ${{ steps.meta.outputs.title }}
           date: ${{ steps.meta.outputs.date }}
