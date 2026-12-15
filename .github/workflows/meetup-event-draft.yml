@@ -87,6 +87,9 @@ jobs:
           venue-key: ${{ steps.meta.outputs.venue-key }}
           description: ${{ steps.meta.outputs.description }}
           image-url: ${{ steps.meta.outputs.image-url }}
+          speaker-name: ${{ steps.meta.outputs.speaker-name }}
+          speaker-bio: ${{ steps.meta.outputs.speaker-bio }}
+          speaker-urls: ${{ steps.meta.outputs.speaker-urls }}
           # Keep in step with the @coopkit/meetup devDependency the glue is tested
           # against; the action's default ("0") would float to any future 0.x.
           package-version: "^0.3.0"

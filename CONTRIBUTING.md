@@ -254,6 +254,10 @@ speaker:
 `bio` is plain text — no markdown, it renders as-is. Two or three sentences, under ~500
 characters (the build fails past that, to keep the block from swallowing the page).
 
+The speaker also goes to Meetup: the `meetup-event` automation sends the name, `bio` and
+registry links as the draft's speaker profile. Meetup requires a bio and takes one speaker, so
+without a `bio`, or for a panel, the draft has no speaker profile.
+
 Panels take a list, and the two forms mix freely:
 
 ```yaml
