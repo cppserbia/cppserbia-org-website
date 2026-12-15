@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { buildActionInputs } from "./meetup-pr-event";
+import { buildActionInputs, speakerInputs } from "./meetup-pr-event";
 
 const baseFrontmatter = {
   title: "Test Event",
@@ -24,6 +24,9 @@ describe("buildActionInputs", () => {
       "venue-key": "Docker Brewery & Beer Garden, Beograd, rs",
       description: "This is the description body.",
       "image-url": "",
+      "speaker-name": "",
+      "speaker-bio": "",
+      "speaker-urls": "",
       "already-created": "false",
     });
   });
@@ -84,5 +87,56 @@ describe("buildActionInputs", () => {
     expect(() => buildActionInputs({ ...baseFrontmatter, duration: undefined }, "b")).toThrowError(
       /duration/
     );
+  });
+});
+
+describe("speakerInputs", () => {
+  const none = { "speaker-name": "", "speaker-bio": "", "speaker-urls": "" };
+
+  it("sends name, bio and links for a single speaker with a bio", () => {
+    expect(
+      speakerInputs({
+        ...baseFrontmatter,
+        speaker: { key: "ivan-cukic", worksFor: "Somewhere", bio: "Writes about C++.\n" },
+      })
+    ).toEqual({
+      "speaker-name": "Ivan Čukić",
+      "speaker-bio": "Writes about C++.",
+      "speaker-urls":
+        "https://cukic.co/\nhttps://rs.linkedin.com/in/ivancukic\nhttps://github.com/ivan-cukic",
+    });
+  });
+
+  it("leaves out the homepage line when the registry has none", () => {
+    const inputs = speakerInputs({
+      ...baseFrontmatter,
+      speaker: { key: "petar-trifunovic", bio: "Builds things." },
+    });
+    expect(inputs["speaker-urls"]).toBe(
+      "https://www.linkedin.com/in/petar-trifunovic-4453a48a/\nhttps://github.com/petart95"
+    );
+  });
+
+  it("sends nothing for an event without a speaker", () => {
+    expect(speakerInputs(baseFrontmatter)).toEqual(none);
+  });
+
+  it("sends nothing when the speaker has no bio", () => {
+    expect(speakerInputs({ ...baseFrontmatter, speaker: "ivan-cukic" })).toEqual(none);
+    expect(
+      speakerInputs({ ...baseFrontmatter, speaker: { key: "ivan-cukic", bio: "  " } })
+    ).toEqual(none);
+  });
+
+  it("sends nothing for a panel", () => {
+    expect(
+      speakerInputs({
+        ...baseFrontmatter,
+        speaker: [
+          { key: "ivan-cukic", bio: "One." },
+          { key: "petar-trifunovic", bio: "Two." },
+        ],
+      })
+    ).toEqual(none);
   });
 });

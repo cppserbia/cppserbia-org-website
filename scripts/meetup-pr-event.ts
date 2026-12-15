@@ -5,6 +5,7 @@ import matter from "gray-matter";
 import path from "path";
 import { fileURLToPath } from "url";
 
+import { resolveSpeakers } from "../lib/speakers";
 import type { EventFrontmatter } from "./types";
 
 /**
@@ -27,11 +28,50 @@ export interface ActionInputs {
   "venue-key": string;
   description: string;
   "image-url": string;
+  /** Empty when the event has no speaker profile to send (see `speakerInputs`). */
+  "speaker-name": string;
+  "speaker-bio": string;
+  /** Profile links, one per line. */
+  "speaker-urls": string;
   /** "true" when the file already has a numeric event_id — skip creation. */
   "already-created": string;
 }
 
 type Frontmatter = EventFrontmatter & { duration?: string };
+
+type SpeakerInputs = Pick<ActionInputs, "speaker-name" | "speaker-bio" | "speaker-urls">;
+
+const NO_SPEAKER: SpeakerInputs = { "speaker-name": "", "speaker-bio": "", "speaker-urls": "" };
+
+/**
+ * Map the event's `speaker:` frontmatter to a Meetup speaker profile. Meetup takes
+ * one speaker per event and requires a bio, so a panel or a speaker without a bio
+ * sends no profile, rather than a partial one.
+ */
+export function speakerInputs(frontmatter: Frontmatter): SpeakerInputs {
+  const speakers = resolveSpeakers(frontmatter.speaker, frontmatter.title);
+  if (speakers.length === 0) {
+    return NO_SPEAKER;
+  }
+  if (speakers.length > 1) {
+    console.error(
+      `[speaker] ${speakers.length} speakers; Meetup takes one profile per event, sending none.`
+    );
+    return NO_SPEAKER;
+  }
+
+  const [{ name, bio, url, sameAs }] = speakers;
+  if (!bio?.trim()) {
+    console.error(`[speaker] ${name} has no \`bio\`, which Meetup requires; sending no profile.`);
+    return NO_SPEAKER;
+  }
+
+  return {
+    "speaker-name": name,
+    "speaker-bio": bio.trim(),
+    "speaker-urls": [url, ...(sameAs ?? [])].filter(Boolean).join("\n"),
+  };
+}
 
 /**
  * Build the composite-action inputs from a parsed event file. Validates the
@@ -60,6 +100,7 @@ export function buildActionInputs(frontmatter: Frontmatter, body: string): Actio
     "venue-key": frontmatter.venues[0],
     description: stripLeadingHeading(body),
     "image-url": frontmatter.imageUrl ?? "",
+    ...speakerInputs(frontmatter),
     "already-created": isEventAlreadyCreated(frontmatter.event_id) ? "true" : "false",
   };
 }
