@@ -9,14 +9,17 @@
 #
 # Proper nouns (venues, cities, org names)
 Beograd
+Bulevar
 Centar
 Kneza
 Kosutnjak
 Kralja
 Ljubostinjska
 Milana
+Novi
 Palata
 Startit
+vojvode
 #
 # Speaker names live in lib/speakers.ts, which is in cspell's ignorePaths,
 # so entries are only needed for names that leak into other files (tests, docs).
