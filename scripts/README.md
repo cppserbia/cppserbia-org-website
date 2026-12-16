@@ -191,8 +191,8 @@ Meetup.com **Draft** event creation is handled by our published Marketplace acti
 
 For new events authored in this repo, the **banner pipeline** generates three banner formats (horizontal + 3:4 + 9:16) directly from the event markdown frontmatter, uploads them to R2, and patches `imageUrl` into the event file. This replaces the manual download-from-Meetup path for new events.
 
-- `scripts/generate-event-banner.ts` — port of `cppserbia-org/branding/event_banners/` to TypeScript. Calls Inkscape under the hood for SVG → PNG export and text-width measurement.
-- `scripts/upload-event-banners.ts` — uploads the three JPGs to R2 via `@aws-sdk/client-s3`, patches `imageUrl`.
-- `.github/workflows/generate-event-image.yml` — runs both on every PR push that touches `events/**.md`.
+- [`@coopkit/banners`](https://github.com/cppserbia/coopkit/tree/main/packages/banners) renders and uploads them, as configured in the `banners` block of `coopkit.config.json`.
+- `scripts/banner/fields.ts` — works out the speaker's name for the banner.
+- `.github/workflows/generate-event-image.yml` — runs it for every PR that adds an event.
 
-Local Inkscape: `brew install inkscape` (macOS) or `apt-get install inkscape` (Linux). Full setup, env vars, and template-refresh procedure: [`banner/README.md`](./banner/README.md).
+Running it locally, what the frontmatter fields do, and how to update the templates: [`banner/README.md`](./banner/README.md).
