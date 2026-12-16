@@ -5,7 +5,7 @@ import matter from "gray-matter";
 import path from "path";
 import { fileURLToPath } from "url";
 
-import { resolveSpeakers } from "../lib/speakers";
+import { resolveSpeakers, withEventAvatar } from "../lib/speakers";
 import type { EventFrontmatter } from "./types";
 
 /**
@@ -33,23 +33,37 @@ export interface ActionInputs {
   "speaker-bio": string;
   /** Profile links, one per line. */
   "speaker-urls": string;
+  /** Portrait URL; empty when there is none. */
+  "speaker-avatar-url": string;
   /** "true" when the file already has a numeric event_id — skip creation. */
   "already-created": string;
 }
 
-type Frontmatter = EventFrontmatter & { duration?: string };
+type Frontmatter = EventFrontmatter & { duration?: string; speaker_avatar?: string };
 
-type SpeakerInputs = Pick<ActionInputs, "speaker-name" | "speaker-bio" | "speaker-urls">;
+type SpeakerInputs = Pick<
+  ActionInputs,
+  "speaker-name" | "speaker-bio" | "speaker-urls" | "speaker-avatar-url"
+>;
 
-const NO_SPEAKER: SpeakerInputs = { "speaker-name": "", "speaker-bio": "", "speaker-urls": "" };
+const NO_SPEAKER: SpeakerInputs = {
+  "speaker-name": "",
+  "speaker-bio": "",
+  "speaker-urls": "",
+  "speaker-avatar-url": "",
+};
 
 /**
  * Map the event's `speaker:` frontmatter to a Meetup speaker profile. Meetup takes
  * one speaker per event and requires a bio, so a panel or a speaker without a bio
- * sends no profile, rather than a partial one.
+ * sends no profile, rather than a partial one. The portrait is the one the event
+ * page shows: the registry's, else the banner's `speaker_avatar`.
  */
 export function speakerInputs(frontmatter: Frontmatter): SpeakerInputs {
-  const speakers = resolveSpeakers(frontmatter.speaker, frontmatter.title);
+  const speakers = withEventAvatar(
+    resolveSpeakers(frontmatter.speaker, frontmatter.title),
+    frontmatter.speaker_avatar
+  );
   if (speakers.length === 0) {
     return NO_SPEAKER;
   }
@@ -60,7 +74,7 @@ export function speakerInputs(frontmatter: Frontmatter): SpeakerInputs {
     return NO_SPEAKER;
   }
 
-  const [{ name, bio, url, sameAs }] = speakers;
+  const [{ name, bio, url, sameAs, image }] = speakers;
   if (!bio?.trim()) {
     console.error(`[speaker] ${name} has no \`bio\`, which Meetup requires; sending no profile.`);
     return NO_SPEAKER;
@@ -70,6 +84,7 @@ export function speakerInputs(frontmatter: Frontmatter): SpeakerInputs {
     "speaker-name": name,
     "speaker-bio": bio.trim(),
     "speaker-urls": [url, ...(sameAs ?? [])].filter(Boolean).join("\n"),
+    "speaker-avatar-url": image ?? "",
   };
 }
 

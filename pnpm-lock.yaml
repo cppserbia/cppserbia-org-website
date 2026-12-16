@@ -79,8 +79,8 @@ importers:
         specifier: ^3.1156.0
         version: 3.1156.0
       '@coopkit/meetup':
-        specifier: ^0.3.0
-        version: 0.3.0
+        specifier: ^0.4.0
+        version: 0.4.0
       '@cspell/dict-cpp':
         specifier: ^7.2.0
         version: 7.2.0
@@ -280,12 +280,12 @@ packages:
     resolution: {integrity: sha512-NpugTzbKgGrNe45Ui32cN8vCFFMxVtP/9rtfwv0nP5FRDAjvYBxJcLVpYA9mr1jxP6cnIT7x9LUzuDTbWYYNRA==}
     engines: {node: '>=6.9.0'}
 
-  '@coopkit/core@0.3.0':
-    resolution: {integrity: sha512-cfBxmqd9nnOVVrtsg/yklht6t0hrDvSLbFx9YXmigeJDe3H0MSDcpsiy6IzBipt11a+yvytdoE7Br1PceaqNsg==}
+  '@coopkit/core@0.4.0':
+    resolution: {integrity: sha512-aEdftRlxGv+q3mUdfcir3yzepX2OYb8X/yecK2KYXWbRr/3/h8JxW8ofJxKwTjuu/vNP4DJHSQv1gC6Ay+E0yw==}
     engines: {bun: '>=1.3.0', node: '>=18'}
 
-  '@coopkit/meetup@0.3.0':
-    resolution: {integrity: sha512-uo/XBRIlsmRqHke2NywOwiNUAysYQSmf+eGxbow/cFxJfb7xz22CCuRc2Os6ERzuRQ39LeJZnCdclrtLU73NMQ==}
+  '@coopkit/meetup@0.4.0':
+    resolution: {integrity: sha512-EnmWA1BPD1X8YjMdwfb9Y/UWrZeSYilsD4IwoBAVPhN9M3mWSyfUKJF/6/QNBC81vvg6tIlMUQWJ4bA235Ozqw==}
     engines: {bun: '>=1.3.0', node: '>=18'}
     hasBin: true
 
@@ -4546,11 +4546,11 @@ snapshots:
 
   '@babel/runtime@7.29.10': {}
 
-  '@coopkit/core@0.3.0': {}
+  '@coopkit/core@0.4.0': {}
 
-  '@coopkit/meetup@0.3.0':
+  '@coopkit/meetup@0.4.0':
     dependencies:
-      '@coopkit/core': 0.3.0
+      '@coopkit/core': 0.4.0
       citty: 0.1.6
       gray-matter: 4.0.3
       jsonwebtoken: 9.0.3

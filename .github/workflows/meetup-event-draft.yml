@@ -90,9 +90,10 @@ jobs:
           speaker-name: ${{ steps.meta.outputs.speaker-name }}
           speaker-bio: ${{ steps.meta.outputs.speaker-bio }}
           speaker-urls: ${{ steps.meta.outputs.speaker-urls }}
+          speaker-avatar-url: ${{ steps.meta.outputs.speaker-avatar-url }}
           # Keep in step with the @coopkit/meetup devDependency the glue is tested
           # against; the action's default ("0") would float to any future 0.x.
-          package-version: "^0.3.0"
+          package-version: "^0.4.0"
           meetup-client-key: ${{ secrets.MEETUP_CLIENT_KEY }}
           meetup-member-id: ${{ secrets.MEETUP_MEMBER_ID }}
           meetup-signing-key-id: ${{ secrets.MEETUP_SIGNING_KEY_ID }}

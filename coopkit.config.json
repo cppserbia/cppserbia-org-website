@@ -2,6 +2,7 @@
   "meetup": {
     "groupUrlname": "cpp-serbia",
     "speakerDetails": true,
+    "speakerPhoto": true,
     "venues": {
       "Inceptive, Beograd, rs": 28277780,
       "Palata \"Beograd\" (\"Beograđanka\"), Beograd, rs": 27643714,

@@ -27,6 +27,7 @@ describe("buildActionInputs", () => {
       "speaker-name": "",
       "speaker-bio": "",
       "speaker-urls": "",
+      "speaker-avatar-url": "",
       "already-created": "false",
     });
   });
@@ -91,9 +92,14 @@ describe("buildActionInputs", () => {
 });
 
 describe("speakerInputs", () => {
-  const none = { "speaker-name": "", "speaker-bio": "", "speaker-urls": "" };
+  const none = {
+    "speaker-name": "",
+    "speaker-bio": "",
+    "speaker-urls": "",
+    "speaker-avatar-url": "",
+  };
 
-  it("sends name, bio and links for a single speaker with a bio", () => {
+  it("sends name, bio, links and portrait for a single speaker with a bio", () => {
     expect(
       speakerInputs({
         ...baseFrontmatter,
@@ -104,7 +110,24 @@ describe("speakerInputs", () => {
       "speaker-bio": "Writes about C++.",
       "speaker-urls":
         "https://cukic.co/\nhttps://rs.linkedin.com/in/ivancukic\nhttps://github.com/ivan-cukic",
+      "speaker-avatar-url": "https://images.cppserbia.org/speakers/ivan-cukic.png",
     });
+  });
+
+  it("uses the banner's speaker_avatar only when the registry has no portrait", () => {
+    const speaker_avatar = "https://images.cppserbia.org/speaker-avatars/some-event.png";
+    const avatarFor = (key: string, avatar?: string) =>
+      speakerInputs({
+        ...baseFrontmatter,
+        speaker: { key, bio: "A bio." },
+        speaker_avatar: avatar,
+      })["speaker-avatar-url"];
+
+    expect(avatarFor("ivan-cukic", speaker_avatar)).toBe(
+      "https://images.cppserbia.org/speakers/ivan-cukic.png"
+    );
+    expect(avatarFor("sergei-blinov", speaker_avatar)).toBe(speaker_avatar);
+    expect(avatarFor("sergei-blinov")).toBe("");
   });
 
   it("leaves out the homepage line when the registry has none", () => {
