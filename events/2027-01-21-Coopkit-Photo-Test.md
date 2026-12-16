@@ -21,8 +21,8 @@ imageUrl: >-
   https://images.cppserbia.org/events/2026-11-24-The-Algebra-Behind-Great-Cpp-APIs.jpg
 imageWidth: 1920
 imageHeight: 1080
-event_url: ""
-event_id: ""
+event_url: "https://www.meetup.com/cpp-serbia/events/317842192/"
+event_id: "317842192"
 ---
 
 # TEST, please ignore: coopkit speaker photo
