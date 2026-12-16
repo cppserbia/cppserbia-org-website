@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,11 +7,32 @@ import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { defineCommand, runMain } from "citty";
 
 import { loadEnvFile } from "../load-env";
-import { buildManifestFromDir } from "./template-cache";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_LOCAL_DIR = path.join(SCRIPT_DIR, "templates");
 const DEFAULT_MANIFEST_PATH = path.join(SCRIPT_DIR, "templates.manifest.json");
+
+/** Read by `@coopkit/banners` (`banners.templates.manifest` in coopkit.config.json). */
+interface Manifest {
+  version: number;
+  publicBaseUrl: string;
+  files: { name: string; sha256: string; bytes: number }[];
+}
+
+async function buildManifestFromDir(dir: string, publicBaseUrl: string): Promise<Manifest> {
+  const files: Manifest["files"] = [];
+  for (const name of (await fs.readdir(dir)).sort()) {
+    const fullPath = path.join(dir, name);
+    const stat = await fs.stat(fullPath);
+    if (!stat.isFile() || name.startsWith(".") || name === "templates.manifest.json") continue;
+    const sha256 = crypto
+      .createHash("sha256")
+      .update(await fs.readFile(fullPath))
+      .digest("hex");
+    files.push({ name, sha256, bytes: stat.size });
+  }
+  return { version: 1, publicBaseUrl, files };
+}
 
 interface UploaderEnv {
   accountId: string;

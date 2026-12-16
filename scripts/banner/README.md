@@ -1,96 +1,50 @@
 # Event Banner Generation
 
-TypeScript port of the SVG-based event-banner pipeline that lived in `cppserbia-org/branding/event_banners/`. Produces three formats per event — horizontal `1920×1080` (Meetup featured photo + site hero), vertical 3:4 `1440×1920` (IG post), and vertical 9:16 `1080×1920` (IG/TikTok story).
+Every event gets three banners: horizontal `1920×1080` (Meetup featured photo + site hero), vertical 3:4 `1440×1920` (IG post), and vertical 9:16 `1080×1920` (IG/TikTok story).
 
-The pipeline is invoked automatically by [`.github/workflows/generate-event-image.yml`](../../.github/workflows/generate-event-image.yml) when a PR **adds** an event file. The workflow generates the banners, uploads them to R2, patches `imageUrl` into the event frontmatter, and commits the change back to the PR branch. PRs that only edit existing events, or that add more than one at a time, are skipped — run the CLI locally for those.
+[`@coopkit/banners`](https://github.com/cppserbia/coopkit/tree/main/packages/banners) does the work: it fills our SVG templates from the event's frontmatter, renders them, uploads the images to R2, and writes `imageUrl`, `imageWidth` and `imageHeight` back. [`generate-event-image.yml`](../../.github/workflows/generate-event-image.yml) runs it when a PR **adds** event files. For an event that already exists, run the workflow by hand from the Actions tab and name the file, or use the CLI.
 
 ## What's here
 
-| File                      | Purpose                                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------------------------- |
-| `text-fit.ts`             | Pure binary-search font-size fitter (no Inkscape dependency at the unit-test level)               |
-| `svg-template.ts`         | linkedom-based XML mutation: `setText`, `setFontSize`, `clearText`                                |
-| `inkscape.ts`             | Subprocess wrapper around the `inkscape` CLI: `queryWidth`, `exportPng`, `isAvailable`            |
-| `template-cache.ts`       | On-demand downloader: fetches templates from R2 into `.template-cache/`, sha256-verified          |
-| `templates.manifest.json` | Committed manifest: lists template filenames, sha256s, and the public R2 base URL                 |
-| `generate.ts`             | Orchestrator: ensure cache → load template → mutate text → fit fonts → export PNG → JPEG-compress |
-| `upload-templates.ts`     | One-shot pusher: uploads a local `templates/` dir to R2 and regenerates the manifest              |
-
-Top-level consumers in `scripts/`:
-
-- [`../generate-event-banner.ts`](../generate-event-banner.ts) — CLI entry; reads event frontmatter + body, builds the banner input, writes the three JPGs.
-- [`../upload-event-banners.ts`](../upload-event-banners.ts) — uploads the three JPGs to R2 and patches `imageUrl` into the event frontmatter.
-
----
-
-## Local setup
-
-### Inkscape
-
-Required to render SVG → PNG and to measure text widths during font-fitting.
-
-- macOS: `brew install inkscape`
-- Linux: `sudo apt-get install inkscape`
-
-If installed somewhere unusual, set `INKSCAPE_BIN` in the environment.
-
-### IBM Plex Sans
-
-Every text field in the templates is set in IBM Plex Sans. Without it Inkscape silently falls back to DejaVu Sans, both when measuring and when rendering, so the banners come out in the wrong font. CI installs `fonts-ibm-plex` and fails the run if the font is missing.
-
-- macOS: `brew install --cask font-ibm-plex-sans`
-- Linux: `sudo apt-get install fonts-ibm-plex`
-
-### R2 credentials (only needed for upload)
-
-Add to `.env` (the file is gitignored):
-
-```bash
-R2_ACCOUNT_ID=<your-cloudflare-account-id>
-R2_ACCESS_KEY_ID=<r2-access-key>
-R2_SECRET_ACCESS_KEY=<r2-secret-key>
-# Optional overrides:
-# R2_BUCKET=cppserbia-images
-# R2_PUBLIC_BASE=https://images.cppserbia.org
-# R2_KEY_PREFIX=events/
-```
-
-These are the same R2 credentials used by `rclone` for the existing image pipeline; reuse them.
+| File                      | Purpose                                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `coopkit.config.json`     | (repo root) The `banners` block: formats, text layout, frontmatter mapping, and the R2 bucket   |
+| `fields.ts`               | Finds the speaker's name, the one field that needs code                                         |
+| `fonts/`                  | IBM Plex Sans, which every text in the templates uses. coopkit never falls back to another font |
+| `templates.manifest.json` | Lists the template files in R2 with their hashes                                                |
+| `upload-templates.ts`     | One-shot pusher: uploads a local `templates/` dir to R2 and regenerates the manifest            |
 
 ---
 
 ## Running locally
 
+Needs [Bun](https://bun.sh), and nothing else: no Inkscape and no installed fonts.
+
 ```bash
-# Generate the three banners (writes images/events/{slug}{,-3-4,-9-16}.jpg)
-npx tsx scripts/generate-event-banner.ts events/2026-04-29-Cpp-Serbia-Founding-Celebration.md
+# Render into banners-preview/ and stop. No credentials needed.
+bunx --bun @coopkit/banners create events/2026-04-29-Cpp-Serbia-Founding-Celebration.md --dry-run --out /tmp/banners
 
-# Upload them to R2 and patch imageUrl into the frontmatter
-npx tsx scripts/upload-event-banners.ts events/2026-04-29-Cpp-Serbia-Founding-Celebration.md
-
-# Dry-run the upload step (no R2 calls, no file writes)
-npx tsx scripts/upload-event-banners.ts --dry-run events/2026-04-29-Cpp-Serbia-Founding-Celebration.md
+# Render, upload to R2, and update the frontmatter
+bunx --bun @coopkit/banners create events/2026-04-29-Cpp-Serbia-Founding-Celebration.md
 ```
 
-The CI workflow runs the same two scripts in sequence on every PR push that touches `events/**.md`.
+Uploading needs R2 credentials in `.env` (the file is gitignored):
+
+```bash
+BANNERS_S3_ENDPOINT=https://<your-cloudflare-account-id>.r2.cloudflarestorage.com
+BANNERS_S3_ACCESS_KEY_ID=<r2-access-key>
+BANNERS_S3_SECRET_ACCESS_KEY=<r2-secret-key>
+```
+
+The other scripts in this repo read the same values from `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`.
 
 ---
 
-## How the banner is built
-
-1. Load the SVG template for the format.
-2. Set the date text into `text_field_date`.
-3. Set the speaker. Horizontal templates use a single `text_field_author`; vertical templates split into `text_field_author_1` (first name) + `text_field_author_2` (surname). The split happens on the **last** whitespace.
-4. Set up to N title lines into `text_field_1` … `text_field_N` (N = 3 horizontal, 5 vertical).
-5. For each text field, query its sibling `*_hint` element's width once (it's a fixed bounding box in the template), then binary-search for the largest font size at which the rendered text fits inside that box.
-6. Take the **minimum** optimal size across all title fields and apply it to all of them — gives uniform sizing if one line is longer than the others.
-7. Clear unused text fields.
-8. Export the `talk_announcement_background` layer to PNG via Inkscape at the format's pixel dimensions.
-9. Convert PNG → JPEG via `sharp` (mozjpeg, quality 85) for smaller R2 footprint.
+## What goes on the banner
 
 ### Speaker resolution
 
-The CLI looks for the speaker in this order:
+[`fields.ts`](./fields.ts) looks for the speaker in this order:
 
 1. `frontmatter.banner_author`, if set in the event file's frontmatter.
 2. The `speaker` registry key(s), resolved via `lib/speakers.ts`. A panel is joined with `&`.
@@ -105,17 +59,17 @@ The date line keeps the template's font size unless it would be wider than the t
 
 ### Speaker avatar
 
-By default every banner shows the fixed `avatar.png` placeholder from the templates bundle. To use a real speaker portrait per event, set `speaker_avatar:` in the event frontmatter to an image URL. The generator downloads it once per format invocation and rewrites the SVG's `xlink:href="avatar.png"` reference to point at the downloaded file before invoking Inkscape.
+By default every banner shows the fixed `avatar.png` placeholder from the templates bundle. To use a real speaker portrait per event, set `speaker_avatar:` in the event frontmatter to an image URL.
 
 The easiest way to populate `speaker_avatar` is the `/banner-avatar` slash command — drag a photo into a PR comment, type `/banner-avatar`, and the bot crops it to a 750×750 PNG, uploads it to R2 at `speaker-avatars/{slug}.png`, and commits the URL back. See `scripts/upload-speaker-avatar.ts` and `.github/workflows/banner-avatar.yml`.
 
 ### Custom banners
 
-Some events ship with a banner made elsewhere, e.g. a partner's poster for a joint event. Upload the three formats to R2 under the usual keys (`events/{slug}.jpg`, `events/{slug}-3-4.jpg`, `events/{slug}-9-16.jpg`, `image/jpeg`), point `imageUrl` at the horizontal one, set `imageWidth`/`imageHeight` to its real size in pixels, and set `custom_banner: true` in the frontmatter. The workflow then skips the event, so a later push to the PR does not regenerate the banners over the custom ones.
+Some events ship with a banner made elsewhere, e.g. a partner's poster for a joint event. Upload the three formats to R2 under the usual keys (`events/{slug}.jpg`, `events/{slug}-3-4.jpg`, `events/{slug}-9-16.jpg`, `image/jpeg`), point `imageUrl` at the horizontal one, set `imageWidth`/`imageHeight` to its real size in pixels, and set `custom_banner: true` in the frontmatter. coopkit then skips the event, so a later push to the PR does not regenerate the banners over the custom ones.
 
-### Title line splitting
+### Title lines
 
-The frontmatter `title` is a single string. The CLI greedy-packs words into lines using a target characters-per-line budget that depends on format (28 horizontal, 18 vertical), capped at the format's max line count. Overflow words collapse into the last line and the binary-search font fitter shrinks the result.
+The title is broken into lines of at most 28 characters on the horizontal banner (up to 3 lines) and 18 on the vertical ones (up to 5). Words that don't fit go on the last line. All lines then get the largest font size at which the longest one fits its `*_hint` box in the template.
 
 To set the banner's lines yourself without changing the page title, use `banner_title`. A list gives explicit lines. Each one still wraps if it is longer than the format's budget, so a 25-character line stays whole on the horizontal banner and splits in two on the vertical ones:
 
@@ -142,15 +96,7 @@ https://images.cppserbia.org/banner-templates/v1/
   └── asset-<sha>.png        (the shared design background)
 ```
 
-The committed `templates.manifest.json` lists every expected file with its sha256 and the public base URL. At runtime, `generate.ts` calls `ensureTemplatesCache()`, which:
-
-1. Reads the manifest.
-2. For each entry, checks `scripts/banner/.template-cache/<name>` against the expected hash.
-3. Downloads anything missing or mismatched from `${publicBaseUrl}<name>`.
-
-The cache dir is gitignored and persists across local runs. CI caches it via `actions/cache` keyed on the manifest hash, so the ~17 MB only re-downloads when the manifest actually changes.
-
-The R2 bucket is publicly readable, so the runtime download needs no credentials. Only the **upload** path needs R2 keys.
+coopkit downloads the files in `templates.manifest.json`, checks each one against its sha256, and keeps them in `~/.cache/coopkit`. CI caches that folder too, so the ~17 MB are only downloaded again when the manifest changes. The bucket is publicly readable; only **uploading** templates needs R2 keys.
 
 ## Refreshing templates (designer / admin path)
 
@@ -196,8 +142,8 @@ npx tsx scripts/banner/upload-templates.ts \
   --source-archive /path/to/branding/event_banners/talk_banner.7z
 
 # 5. Commit the regenerated templates.manifest.json. That's the only change
-# that lands in git. The bucket now serves the new templates; the next CI
-# run will see the new manifest hash, miss the cache, and download.
+# that lands in git. The bucket now serves the new templates; the next run
+# sees the new hashes and downloads them.
 ```
 
 The `--source-archive` flag is optional; skip it if you've already pushed the matching `.7z` once. Bump `BANNER_TEMPLATE_PREFIX` (default `banner-templates/v1/`) to deploy a new design without invalidating cached old generations.
@@ -208,8 +154,8 @@ The `--source-archive` flag is optional; skip it if you've already pushed the ma
 
 | Symptom                                                          | Likely cause                                                                                                                          |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `Inkscape binary not found at "inkscape"`                        | Install Inkscape (`brew install inkscape` / `apt-get install inkscape`) or set `INKSCAPE_BIN`.                                        |
-| `Inkscape returned non-numeric width for id="text_field_X"`      | The template SVG no longer has that element id, or Inkscape is too old. Verify with `grep 'id="text_field_' templates/*.svg`.         |
-| `Banner not found: …` (during upload)                            | Run `generate-event-banner.ts` first, or pass `--images-dir` pointing at the right place.                                             |
-| `Missing R2 credentials`                                         | Set the `R2_*` env vars in `.env` or the shell environment.                                                                           |
+| `no element with id="text_field_X"`                              | The template no longer has that element. Fix the template, or the `ids` in `coopkit.config.json`.                                     |
+| `uses the font "…", which none of the font files provide`        | A text in the template uses a font other than IBM Plex Sans. Change it in the template, or add the font to `fonts/`.                  |
+| `Missing storage credentials`                                    | Set the `BANNERS_S3_*` variables in `.env` or the shell environment.                                                                  |
+| `imageUrl points at …, which coopkit did not publish`            | The event already has an image from elsewhere. Add `--force` to replace it.                                                           |
 | Banner regenerated but the public URL still serves the old image | `Cache-Control: max-age=86400` — the previous version is cached for up to a day at the CDN edge. Wait it out, or hard-reload locally. |

@@ -175,18 +175,20 @@ Creates a Meetup.com **Draft** event when a new event PR is labeled `meetup-even
 
 ### Event banner generation
 
-Automatically generates the three banner formats (horizontal `1920×1080`, vertical 3:4 `1440×1920`, vertical 9:16 `1080×1920`) for any PR that touches `events/**.md`, uploads them to R2, and patches `imageUrl` into the event frontmatter. Pairs with the Meetup workflow: by the time you label `meetup-event`, `imageUrl` is already populated, so the Meetup draft gets a featured photo.
+Automatically generates the three banner formats (horizontal `1920×1080`, vertical 3:4 `1440×1920`, vertical 9:16 `1080×1920`) for any PR that adds event files, uploads them to R2, and writes `imageUrl` into the event frontmatter. Pairs with the Meetup workflow: by the time you label `meetup-event`, `imageUrl` is already populated, so the Meetup draft gets a featured photo.
 
-- `.github/workflows/generate-event-image.yml` — `pull_request` trigger with `paths: ["events/**.md"]`, author-association gated.
-- `scripts/generate-event-banner.ts` — entry CLI; reads frontmatter + body, formats date, splits title, calls the orchestrator three times.
-- `scripts/upload-event-banners.ts` — uploads the three JPGs to R2 via `@aws-sdk/client-s3` and patches `imageUrl`.
-- `scripts/banner/` — port of the Python+shell pipeline. `templates/` holds the three SVG templates with shared raster assets (extracted once from `cppserbia-org/branding/event_banners/talk_banner.7z`); `text-fit.ts` does binary-search font fitting; `inkscape.ts` wraps the Inkscape CLI; `generate.ts` orchestrates.
+The rendering and upload code is [`@coopkit/banners`](https://github.com/cppserbia/coopkit/tree/main/packages/banners); this repo holds only configuration and one small module:
 
-**Prerequisites:** Inkscape installed on the runner (CI does `apt-get install inkscape`); R2 secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`. Full setup, troubleshooting, template-refresh procedure: [`scripts/banner/README.md`](scripts/banner/README.md).
+- `.github/workflows/generate-event-image.yml` — thin caller of coopkit's reusable `_event-banners.yml`. PRs that add events, plus a manual run for specific files.
+- `coopkit.config.json` → `banners` — formats, text slots, frontmatter mapping and the R2 bucket.
+- `scripts/banner/fields.ts` — the `extractor`: works out the speaker's name. It runs in CI without `pnpm install`, so it may only import files that have no npm dependencies (`lib/speakers.ts`, `scripts/social/extract.ts`).
+- `scripts/banner/templates.manifest.json` — the SVG templates in R2, by hash. `upload-templates.ts` refreshes them.
 
-**Speaker for the banner**: `banner_author:` if set, else the `speaker:` registry name(s), else `extractSpeakerName(body)` from the Event Details table. Community events with none of these leave the author line blank. For a social event at a pub or brewery, set `banner_venue:` (e.g. `banner_venue: Dogma Brewery`) to show `… 2026. @ Dogma Brewery` on the date line. Don't put the venue in `banner_author`: in that slot it reads like a sponsor. `banner_title:` (a list of lines) sets the banner's title lines without changing the page title. The templates are set in IBM Plex Sans, so CI installs `fonts-ibm-plex`.
+**Prerequisites:** R2 secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`. Local runs, troubleshooting, template-refresh procedure: [`scripts/banner/README.md`](scripts/banner/README.md).
 
-**Speaker avatar**: defaults to the fixed `avatar.png` placeholder in the templates bundle. To set a per-event speaker portrait, drop a `/banner-avatar` comment on the PR with an image attached — `.github/workflows/banner-avatar.yml` invokes `scripts/upload-speaker-avatar.ts`, which crops to 750×750 PNG, uploads to R2 at `speaker-avatars/{slug}.png`, and commits `speaker_avatar:` into the event frontmatter. The banner generator picks up `speaker_avatar` and rewrites the SVG's `xlink:href="avatar.png"` to point at the override before invoking Inkscape.
+**Speaker for the banner**: `banner_author:` if set, else the `speaker:` registry name(s), else `extractSpeakerName(body)` from the Event Details table. Community events with none of these leave the author line blank. For a social event at a pub or brewery, set `banner_venue:` (e.g. `banner_venue: Dogma Brewery`) to show `… 2026. @ Dogma Brewery` on the date line. Don't put the venue in `banner_author`: in that slot it reads like a sponsor. `banner_title:` (a list of lines) sets the banner's title lines without changing the page title. The templates are set in IBM Plex Sans, which is committed in `scripts/banner/fonts/`.
+
+**Speaker avatar**: defaults to the fixed `avatar.png` placeholder in the templates bundle. To set a per-event speaker portrait, drop a `/banner-avatar` comment on the PR with an image attached — `.github/workflows/banner-avatar.yml` invokes `scripts/upload-speaker-avatar.ts`, which crops to 750×750 PNG, uploads to R2 at `speaker-avatars/{slug}.png`, and commits `speaker_avatar:` into the event frontmatter. coopkit puts `speaker_avatar` in place of the template's `avatar.png`.
 
 **Custom banner**: for events whose banner comes from elsewhere (e.g. a partner's poster), upload the three formats to R2 under the same keys and set `custom_banner: true` in frontmatter — the workflow then skips the event instead of regenerating over them. See `scripts/banner/README.md`.
 

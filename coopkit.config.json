@@ -17,5 +17,90 @@
       "Kosutnjak, Beograd, rs": 28294416,
       "Kosutnjak, Beograd, yu": 10666282
     }
+  },
+  "banners": {
+    "templates": {
+      "manifest": "scripts/banner/templates.manifest.json"
+    },
+    "fonts": ["scripts/banner/fonts"],
+    "extractor": "scripts/banner/fields.ts",
+    "fields": {
+      "title": ["banner_title", "title"],
+      "venue": "banner_venue",
+      "avatar": "speaker_avatar"
+    },
+    "slots": {
+      "title": {
+        "box": "{id}_hint",
+        "fit": "fill",
+        "maxFontSize": 200
+      },
+      "speaker": {
+        "box": "{id}_hint",
+        "fit": "fill",
+        "maxFontSize": 200,
+        "split": "name"
+      },
+      "date": {
+        "ids": ["text_field_date"],
+        "box": "text_field_1_hint",
+        "text": "{weekday}, {day}. {month}. {year}.[ @ {venue}]"
+      }
+    },
+    "formats": {
+      "horizontal": {
+        "template": "talk_banner_horizontal.svg",
+        "width": 1920,
+        "height": 1080,
+        "artboard": "talk_announcement_background",
+        "slots": {
+          "title": {
+            "ids": ["text_field_1", "text_field_2", "text_field_3"],
+            "wrapAt": 28
+          },
+          "speaker": {
+            "ids": ["text_field_author"]
+          }
+        }
+      },
+      "vertical_3_4": {
+        "template": "talk_banner_vertical_3_4.svg",
+        "width": 1440,
+        "height": 1920,
+        "suffix": "-3-4",
+        "artboard": "talk_announcement_background",
+        "slots": {
+          "title": {
+            "ids": ["text_field_1", "text_field_2", "text_field_3", "text_field_4", "text_field_5"],
+            "wrapAt": 18
+          },
+          "speaker": {
+            "ids": ["text_field_author_1", "text_field_author_2"]
+          }
+        }
+      },
+      "vertical_9_16": {
+        "template": "talk_banner_vertical_9_16.svg",
+        "width": 1080,
+        "height": 1920,
+        "suffix": "-9-16",
+        "artboard": "talk_announcement_background",
+        "slots": {
+          "title": {
+            "ids": ["text_field_1", "text_field_2", "text_field_3", "text_field_4", "text_field_5"],
+            "wrapAt": 18
+          },
+          "speaker": {
+            "ids": ["text_field_author_1", "text_field_author_2"]
+          }
+        }
+      }
+    },
+    "publish": {
+      "to": "s3",
+      "bucket": "cppserbia-images",
+      "prefix": "events/",
+      "publicBaseUrl": "https://images.cppserbia.org"
+    }
   }
 }
